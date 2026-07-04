@@ -1,0 +1,19 @@
+name: crypto-scan
+on:
+  schedule:
+    - cron: "*/15 * * * *"   # every 15 minutes, UTC
+  workflow_dispatch: {}       # adds a "Run workflow" button for manual tests
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8        # safety net: kill any hung run
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - run: python halal_crypto_scanner.py
+        env:
+          PUSHOVER_USER_KEY: ${{ secrets.PUSHOVER_USER_KEY }}
+          PUSHOVER_APP_TOKEN: ${{ secrets.PUSHOVER_APP_TOKEN }}
